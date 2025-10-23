@@ -2,11 +2,18 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const Tabs = React.forwardRef(({ className, defaultValue, value, onValueChange, children, ...props }, ref) => {
-  const [selectedValue, setSelectedValue] = React.useState(defaultValue || value);
+  const [internalValue, setInternalValue] = React.useState(defaultValue || value);
+  
+  const isControlled = value !== undefined;
+  const selectedValue = isControlled ? value : internalValue;
 
   const handleValueChange = (newValue) => {
-    setSelectedValue(newValue);
-    if (onValueChange) onValueChange(newValue);
+    if (!isControlled) {
+      setInternalValue(newValue);
+    }
+    if (onValueChange) {
+      onValueChange(newValue);
+    }
   };
 
   return (

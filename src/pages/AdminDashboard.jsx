@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAdminQuizzes, createQuiz, updateQuiz, deleteQuiz } from '../store/slices/quizSlice';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Button } from '../components/ui/button';
@@ -14,6 +13,7 @@ export default function AdminDashboard() {
   const dispatch = useDispatch();
   const { adminQuizzes, isLoading } = useSelector((state) => state.quiz);
   const { adminData } = useSelector((state) => state.auth);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedQuiz, setSelectedQuiz] = useState(null);
@@ -34,6 +34,7 @@ export default function AdminDashboard() {
     const result = await dispatch(createQuiz(formattedData));
     if (createQuiz.fulfilled.match(result)) {
       toast.success('Quiz created successfully!');
+      setCreateDialogOpen(false);
     } else {
       toast.error('Failed to create quiz');
     }
@@ -81,90 +82,85 @@ export default function AdminDashboard() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
-        <p className="text-muted-foreground">Welcome back, {adminData?.name}!</p>
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
+          <p className="text-muted-foreground">Welcome back, {adminData?.name}!</p>
+        </div>
+        <Button onClick={() => setCreateDialogOpen(true)} size="lg">
+          <Plus className="h-5 w-5 mr-2" />
+          Add New Quiz
+        </Button>
       </div>
 
-      <Tabs defaultValue="my-quizzes">
-        <TabsList>
-          <TabsTrigger value="my-quizzes">My Quizzes</TabsTrigger>
-          <TabsTrigger value="create-quiz">Create New Quiz</TabsTrigger>
-        </TabsList>
+      <Card>
+        <CardHeader>
+          <CardTitle>Your Quizzes</CardTitle>
+          <CardDescription>
+            Manage all your created quizzes
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="text-center py-8">Loading...</div>
+          ) : adminQuizzes.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              No quizzes created yet. Create your first quiz!
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Title</TableHead>
+                  <TableHead>Questions</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {adminQuizzes.map((quiz) => (
+                  <TableRow key={quiz._id}>
+                    <TableCell className="font-medium">{quiz.title}</TableCell>
+                    <TableCell>{quiz.questions?.length || 0}</TableCell>
+                    <TableCell>{new Date(quiz.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-right space-x-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openEditDialog(quiz)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => openDeleteDialog(quiz)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
 
-        <TabsContent value="my-quizzes" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Your Quizzes</CardTitle>
-              <CardDescription>
-                Manage all your created quizzes
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {isLoading ? (
-                <div className="text-center py-8">Loading...</div>
-              ) : adminQuizzes.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  No quizzes created yet. Create your first quiz!
-                </div>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Title</TableHead>
-                      <TableHead>Questions</TableHead>
-                      <TableHead>Created</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {adminQuizzes.map((quiz) => (
-                      <TableRow key={quiz._id}>
-                        <TableCell className="font-medium">{quiz.title}</TableCell>
-                        <TableCell>{quiz.questions?.length || 0}</TableCell>
-                        <TableCell>{new Date(quiz.createdAt).toLocaleDateString()}</TableCell>
-                        <TableCell className="text-right space-x-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => openEditDialog(quiz)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => openDeleteDialog(quiz)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="create-quiz" className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Create New Quiz</CardTitle>
-              <CardDescription>
-                Add questions and configure your quiz
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <QuizForm onSubmit={handleCreateQuiz} isLoading={isLoading} />
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Create New Quiz</DialogTitle>
+            <DialogDescription>
+              Add questions and configure your quiz
+            </DialogDescription>
+          </DialogHeader>
+          <QuizForm onSubmit={handleCreateQuiz} isLoading={isLoading} />
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto" onClose={() => setEditDialogOpen(false)}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Quiz</DialogTitle>
             <DialogDescription>
@@ -182,7 +178,7 @@ export default function AdminDashboard() {
       </Dialog>
 
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent onClose={() => setDeleteDialogOpen(false)}>
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete Quiz</DialogTitle>
             <DialogDescription>
