@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Trash2, Plus } from 'lucide-react';
 
 export default function QuizForm({ onSubmit, defaultValues, isLoading }) {
-  const { register, control, handleSubmit, watch, formState: { errors } } = useForm({
+  const { register, control, handleSubmit, watch, setValue, formState: { errors } } = useForm({
     defaultValues: defaultValues || {
       title: '',
       questions: [
@@ -28,9 +28,13 @@ export default function QuizForm({ onSubmit, defaultValues, isLoading }) {
 
   const addOption = (questionIndex) => {
     const currentOptions = watch(`questions.${questionIndex}.options`) || [];
-    const newOptions = [...currentOptions, ''];
-    const currentQuestions = watch('questions');
-    currentQuestions[questionIndex].options = newOptions;
+    setValue(`questions.${questionIndex}.options`, [...currentOptions, '']);
+  };
+
+  const removeOption = (questionIndex, optionIndex) => {
+    const currentOptions = watch(`questions.${questionIndex}.options`) || [];
+    const newOptions = currentOptions.filter((_, i) => i !== optionIndex);
+    setValue(`questions.${questionIndex}.options`, newOptions);
   };
 
   return (
@@ -121,11 +125,7 @@ export default function QuizForm({ onSubmit, defaultValues, isLoading }) {
                             type="button"
                             variant="outline"
                             size="sm"
-                            onClick={() => {
-                              const newOptions = options.filter((_, i) => i !== optionIndex);
-                              const currentQuestions = watch('questions');
-                              currentQuestions[questionIndex].options = newOptions;
-                            }}
+                            onClick={() => removeOption(questionIndex, optionIndex)}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>

@@ -22,7 +22,7 @@ const Tabs = React.forwardRef(({ className, defaultValue, value, onValueChange, 
 });
 Tabs.displayName = "Tabs";
 
-const TabsList = React.forwardRef(({ className, ...props }, ref) => (
+const TabsList = React.forwardRef(({ className, selectedValue, onValueChange, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
@@ -49,7 +49,7 @@ const TabsTrigger = React.forwardRef(({ className, value, selectedValue, onValue
 ));
 TabsTrigger.displayName = "TabsTrigger";
 
-const TabsContent = React.forwardRef(({ className, value, selectedValue, ...props }, ref) => {
+const TabsContent = React.forwardRef(({ className, value, selectedValue, onValueChange, ...props }, ref) => {
   if (selectedValue !== value) return null;
   return (
     <div
