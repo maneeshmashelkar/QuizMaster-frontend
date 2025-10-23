@@ -65,28 +65,32 @@ export default function QuizResult() {
               <TableRow>
                 <TableHead className="w-12">Q#</TableHead>
                 <TableHead>Question</TableHead>
+                <TableHead>Your Answer</TableHead>
                 <TableHead>Correct Answer</TableHead>
-                <TableHead className="w-20">Status</TableHead>
+                <TableHead className="w-20 text-center">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {correctAnswers.map((answer, index) => {
-                const userAnswer = result.isAnonymous 
-                  ? null 
-                  : currentResult.result?.answers?.[index];
+                const userAnswer = result.answers?.[index];
                 const isCorrect = userAnswer?.isCorrect;
 
                 return (
                   <TableRow key={answer.questionId}>
                     <TableCell className="font-medium">{index + 1}</TableCell>
                     <TableCell>{answer.questionText}</TableCell>
-                    <TableCell>{answer.correctAnswer}</TableCell>
-                    <TableCell>
+                    <TableCell className={isCorrect ? 'text-green-600' : 'text-red-600'}>
+                      {userAnswer?.answer || '-'}
+                    </TableCell>
+                    <TableCell className="font-medium text-green-600">
+                      {answer.correctAnswer}
+                    </TableCell>
+                    <TableCell className="text-center">
                       {isCorrect !== undefined ? (
                         isCorrect ? (
-                          <CheckCircle className="h-5 w-5 text-green-500" />
+                          <CheckCircle className="h-5 w-5 text-green-500 inline-block" />
                         ) : (
-                          <XCircle className="h-5 w-5 text-red-500" />
+                          <XCircle className="h-5 w-5 text-red-500 inline-block" />
                         )
                       ) : (
                         <span className="text-muted-foreground">-</span>

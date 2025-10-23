@@ -28,16 +28,20 @@ export default function Home() {
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center space-y-2">
+              <div>
               <Link to="/admin/login">
                 <Button className="w-full" variant="default">
                   Admin Login
                 </Button>
               </Link>
+              </div>
+              <div>
               <Link to="/admin/register">
                 <Button className="w-full" variant="outline">
                   Admin Register
                 </Button>
               </Link>
+              </div>
             </CardContent>
           </Card>
 
@@ -52,16 +56,20 @@ export default function Home() {
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center space-y-2">
+              <div>
               <Link to="/user/login">
                 <Button className="w-full" variant="default">
                   User Login
                 </Button>
               </Link>
-              <Link to="/user/register">
-                <Button className="w-full" variant="outline">
-                  User Register
-                </Button>
-              </Link>
+              </div>
+              <div>
+                <Link to="/user/register">
+                  <Button className="w-full" variant="outline">
+                    User Register
+                  </Button>
+                </Link>
+              </div>
             </CardContent>
           </Card>
 
@@ -76,11 +84,13 @@ export default function Home() {
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center">
+              <div>
               <Link to="/quizzes">
                 <Button className="w-full" variant="default">
                   View All Quizzes
                 </Button>
               </Link>
+              </div>
             </CardContent>
           </Card>
         </div>
