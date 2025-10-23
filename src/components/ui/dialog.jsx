@@ -31,7 +31,7 @@ const DialogContent = React.forwardRef(({ className, children, onClose, ...props
   <div
     ref={ref}
     className={cn(
-      "relative grid w-full max-w-lg gap-4 rounded-lg border bg-background p-6 shadow-lg",
+      "relative grid w-full gap-4 rounded-lg border bg-background p-6 shadow-lg",
       className
     )}
     {...props}
