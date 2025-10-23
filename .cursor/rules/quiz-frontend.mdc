@@ -1,0 +1,305 @@
+---
+alwaysApply: false
+---
+# Quiz Management System Frontend - React with Tailwind & shadcn/ui
+
+## 1. Project Setup & Dependencies
+
+**Install required packages:**
+
+- React Router DOM for routing
+- Axios for API calls
+- Redux Toolkit (@reduxjs/toolkit) and React Redux for state management
+- react-hook-form for form validation
+- shadcn/ui components (New York style)
+- Tailwind CSS (already in Vite setup)
+- Additional utilities: react-hot-toast for notifications, lucide-react for icons
+
+**Initialize shadcn/ui:**
+
+- Run `npx shadcn@latest init` with New York preset
+- Install components: Button, Card, Input, Label, Form, Dialog, Table, Select, RadioGroup, Textarea, Badge, Tabs, Alert, Separator
+
+## 2. Folder Structure
+
+Create organized structure in `frontend/src/`:
+
+```
+src/
+├── components/
+│   ├── layout/
+│   │   ├── Navbar.jsx
+│   │   ├── Footer.jsx
+│   │   └── ProtectedRoute.jsx
+│   ├── admin/
+│   │   ├── QuizForm.jsx
+│   │   ├── QuizList.jsx
+│   │   └── QuizEditor.jsx
+│   ├── user/
+│   │   ├── QuizCard.jsx
+│   │   └── ResultCard.jsx
+│   └── quiz/
+│       ├── QuestionDisplay.jsx
+│       └── ResultDisplay.jsx
+├── pages/
+│   ├── Home.jsx
+│   ├── AdminLogin.jsx
+│   ├── AdminRegister.jsx
+│   ├── AdminDashboard.jsx
+│   ├── UserLogin.jsx
+│   ├── UserRegister.jsx
+│   ├── UserDashboard.jsx
+│   ├── QuizList.jsx
+│   ├── TakeQuiz.jsx
+│   └── QuizResult.jsx
+├── store/
+│   ├── store.js
+│   └── slices/
+│       ├── authSlice.js
+│       ├── quizSlice.js
+│       └── resultSlice.js
+├── services/
+│   └── api.js
+└── lib/
+    └── utils.js
+```
+
+## 3. API Service Layer
+
+**File: `src/services/api.js`**
+
+- Create axios instance with base URL `http://localhost:5000/api`
+- Request interceptor to attach JWT token from localStorage/Redux store
+- Response interceptor for error handling
+- API functions matching backend endpoints:
+  - Admin: `registerAdmin()`, `loginAdmin()`, `createQuiz()`, `getAdminQuizzes()`, `updateQuiz()`, `deleteQuiz()`
+  - User: `registerUser()`, `loginUser()`, `getUserResults()`
+  - Public: `getAllQuizzes()`, `getQuizById()`, `submitQuiz()`
+
+## 4. Redux Store Setup
+
+**File: `src/store/store.js`**
+
+- Configure Redux store with Redux Toolkit
+- Combine reducers: authReducer, quizReducer, resultReducer
+- Add middleware for API calls if needed
+- Provider wraps entire app in main.jsx
+
+**File: `src/store/slices/authSlice.js`**
+
+- State: `{ adminToken, userToken, adminData, userData, userRole, isLoading, error }`
+- Actions:
+  - `loginAdmin()` - async thunk calling API
+  - `loginUser()` - async thunk calling API
+  - `registerAdmin()` - async thunk calling API
+  - `registerUser()` - async thunk calling API
+  - `logoutAdmin()` - clear admin auth state and localStorage
+  - `logoutUser()` - clear user auth state and localStorage
+  - `loadAuthFromStorage()` - rehydrate from localStorage on app start
+- Reducers handle pending/fulfilled/rejected states
+- Persist tokens to localStorage on successful login
+
+**File: `src/store/slices/quizSlice.js`**
+
+- State: `{ adminQuizzes, publicQuizzes, currentQuiz, isLoading, error }`
+- Async thunks:
+  - `fetchAdminQuizzes()` - GET /api/admin/quiz
+  - `fetchPublicQuizzes()` - GET /api/quiz
+  - `fetchQuizById()` - GET /api/quiz/:id
+  - `createQuiz()` - POST /api/admin/quiz
+  - `updateQuiz()` - PUT /api/admin/quiz/:id
+  - `deleteQuiz()` - DELETE /api/admin/quiz/:id
+  - `submitQuiz()` - POST /api/quiz/:id/submit
+
+**File: `src/store/slices/resultSlice.js`**
+
+- State: `{ userResults, currentResult, isLoading, error }`
+- Async thunks:
+  - `fetchUserResults()` - GET /api/result/my-results
+- Reducers for storing quiz submission results
+
+## 5. Routing Setup
+
+**Update `src/App.jsx`:**
+
+- React Router with routes:
+  - `/` - Home/Landing page with hero section
+  - `/admin/login` - Admin login
+  - `/admin/register` - Admin registration
+  - `/admin/dashboard` - Admin dashboard (protected)
+  - `/user/login` - User login
+  - `/user/register` - User registration
+  - `/user/dashboard` - User dashboard (protected)
+  - `/quizzes` - Public quiz list
+  - `/quiz/:id` - Take specific quiz
+  - `/quiz/:id/result` - Quiz result display
+
+## 6. Landing Page
+
+**File: `src/pages/Home.jsx`**
+
+- Hero section with gradient background
+- Three cards: "I'm an Admin", "I'm a User", "Take Quiz Anonymously"
+- Each card navigates to respective section
+- Modern, clean design with shadcn/ui components
+
+## 7. Admin Authentication Pages
+
+**Files: `src/pages/AdminLogin.jsx`, `src/pages/AdminRegister.jsx`**
+
+- Use react-hook-form with validation schema
+- Form fields:
+  - Login: email (required, email format), password (required, min 6 chars)
+  - Register: name (required), email (required, email format), password (required, min 6 chars)
+- Dispatch Redux actions: `loginAdmin()` or `registerAdmin()`
+- Access loading/error states from Redux store
+- Success response: `{ success: true, token: "...", admin: { id, name, email } }`
+- Navigate to `/admin/dashboard` on success
+- Error handling with toast notifications from Redux error state
+
+## 8. Admin Dashboard
+
+**File: `src/pages/AdminDashboard.jsx`**
+
+- Tabs interface: "My Quizzes" and "Create New Quiz"
+- Header with admin name from Redux store and logout button
+- Dispatch `fetchAdminQuizzes()` on mount
+- **My Quizzes Tab:**
+  - Access `adminQuizzes` from Redux store
+  - Display in Table component with columns: Title, Questions Count, Created Date, Actions (Edit, Delete)
+  - Edit opens dialog with QuizEditor component
+  - Delete dispatches `deleteQuiz()` action with confirmation
+
+**Component: `src/components/admin/QuizForm.jsx`**
+
+- Use react-hook-form with useFieldArray for dynamic questions
+- Form validation rules:
+  - Title: required, min 3 chars
+  - Questions: array with min 1 item
+  - Each question: questionText (required), type (required), correctAnswer (required)
+  - MCQ type: options array min 2 items
+- Dynamic question array with:
+  - Question text (Textarea)
+  - Question type (Select: MCQ, TrueFalse, Text)
+  - Options array (conditional on type)
+  - Correct answer (Select from options or Input for Text)
+- Add/Remove question buttons using fieldArray append/remove
+- Submit dispatches `createQuiz()` or `updateQuiz()` Redux action
+- Request body: `{ title: "...", questions: [{ questionText, type, options, correctAnswer }] }`
+
+## 9. User Authentication & Dashboard
+
+**Files: `src/pages/UserLogin.jsx`, `src/pages/UserRegister.jsx`**
+
+- Use react-hook-form with validation (same as admin auth)
+- Dispatch Redux actions: `loginUser()` or `registerUser()`
+- Success response: `{ success: true, token: "...", user: { id, name, email } }`
+
+**File: `src/pages/UserDashboard.jsx`**
+
+- Welcome header with user name from Redux store
+- Dispatch `fetchUserResults()` on mount
+- Access `userResults` from Redux store
+- Response: `{ success: true, results: [{ quizId: { title }, score, totalQuestions, submittedAt, answers: [...] }] }`
+- Display results in cards showing: Quiz title, Score (X/Y), Percentage, Date
+- Link to browse more quizzes
+
+## 10. Public Quiz Pages
+
+**File: `src/pages/QuizList.jsx`**
+
+- Dispatch `fetchPublicQuizzes()` on mount
+- Access `publicQuizzes` from Redux store
+- Response: `{ success: true, quizzes: [{ _id, title, createdAt }] }`
+- Display as grid of cards with quiz title and "Take Quiz" button
+- Navigate to `/quiz/:id` on click
+
+**File: `src/pages/TakeQuiz.jsx`**
+
+- Dispatch `fetchQuizById(id)` on mount
+- Access `currentQuiz` from Redux store
+- Use react-hook-form for answer collection
+- Response: `{ success: true, quiz: { _id, title, questions: [{ _id, questionText, type, options }] } }`
+- Display questions one by one or all at once (scrollable)
+- Question types registered with react-hook-form:
+  - **MCQ**: Radio buttons for options (required validation)
+  - **TrueFalse**: Radio buttons for True/False (required validation)
+  - **Text**: Text input field (required validation)
+- Form validation: all questions must be answered
+- Submit dispatches `submitQuiz({ id, answers })` Redux action
+- Success response: `{ success: true, result: { score, totalQuestions, percentage, submittedAt, isAnonymous }, correctAnswers: [...] }`
+- Navigate to result page with data from Redux store
+
+**File: `src/pages/QuizResult.jsx`**
+
+- Access `currentResult` from Redux store
+- Display score with circular progress or badge
+- Show percentage and message (e.g., "Great job!" for >80%, "Keep practicing!" for <50%)
+- Table showing: Question text, Your answer, Correct answer, Status (✓/✗)
+- Button to return to quiz list or dashboard
+
+## 11. Layout Components
+
+**File: `src/components/layout/Navbar.jsx`**
+
+- Access auth state from Redux store using useSelector
+- Logo/Brand on left
+- Navigation links based on auth state:
+  - Not authenticated: Home, Browse Quizzes, Login (dropdown: Admin/User)
+  - Admin authenticated: Dashboard, Logout
+  - User authenticated: Dashboard, Browse Quizzes, Logout
+- Logout dispatches `logoutAdmin()` or `logoutUser()` action
+- Responsive mobile menu
+
+**File: `src/components/layout/ProtectedRoute.jsx`**
+
+- Access auth state from Redux store
+- Check authentication status
+- Redirect to login if not authenticated
+- Accept `role` prop to check admin vs user
+
+## 12. Styling & UI Polish
+
+- Tailwind CSS custom theme in `tailwind.config.js` (shadcn handles this)
+- Global styles in `src/index.css`
+- Consistent color scheme: primary (brand), secondary, accent
+- Responsive design (mobile-first)
+- Loading states from Redux (isLoading) with Skeleton components
+- Error states from Redux with Alert components
+- Form validation errors from react-hook-form displayed inline
+- Smooth transitions and animations
+- Toast notifications for success/error feedback
+
+## 13. Environment Configuration
+
+**File: `frontend/.env`**
+
+```
+VITE_API_URL=http://localhost:5000
+```
+
+Update API service to use `import.meta.env.VITE_API_URL`
+
+## Key API Response Structures Reference
+
+Based on backend controllers:
+
+- **Login/Register**: `{ success: true, token, user/admin: { id, name, email } }`
+- **Create Quiz**: `{ success: true, quiz: { _id, title, questions: [...], createdBy, createdAt } }`
+- **Get Quizzes**: `{ success: true, quizzes: [...] }`
+- **Submit Quiz**: `{ success: true, result: { score, totalQuestions, percentage, submittedAt, isAnonymous }, correctAnswers: [...] }`
+- **Get Results**: `{ success: true, results: [{ quizId, userId, answers, score, totalQuestions, submittedAt }] }`
+
+## Implementation Order
+
+1. Setup dependencies (Redux Toolkit, react-hook-form, shadcn/ui)
+2. Create API service layer
+3. Build Redux store with auth, quiz, and result slices
+4. Setup routing structure
+5. Implement landing page
+6. Build admin authentication & dashboard with react-hook-form
+7. Build user authentication & dashboard with react-hook-form
+8. Implement public quiz taking flow with react-hook-form
+9. Add layout components (Navbar, Footer)
+10. Polish UI and add responsive design
+11. Test all user flows
