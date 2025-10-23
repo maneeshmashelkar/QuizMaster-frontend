@@ -59,25 +59,33 @@ const initialState = {
   error: null,
 };
 
+const clearAllAuth = () => {
+  localStorage.removeItem('adminToken');
+  localStorage.removeItem('adminData');
+  localStorage.removeItem('userToken');
+  localStorage.removeItem('userData');
+  localStorage.removeItem('userRole');
+};
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
     logoutAdmin: (state) => {
+      clearAllAuth();
       state.adminToken = null;
       state.adminData = null;
-      state.userRole = null;
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminData');
-      localStorage.removeItem('userRole');
-    },
-    logoutUser: (state) => {
       state.userToken = null;
       state.userData = null;
       state.userRole = null;
-      localStorage.removeItem('userToken');
-      localStorage.removeItem('userData');
-      localStorage.removeItem('userRole');
+    },
+    logoutUser: (state) => {
+      clearAllAuth();
+      state.userToken = null;
+      state.userData = null;
+      state.adminToken = null;
+      state.adminData = null;
+      state.userRole = null;
     },
     clearError: (state) => {
       state.error = null;
@@ -90,9 +98,12 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(registerAdmin.fulfilled, (state, action) => {
+        clearAllAuth();
         state.isLoading = false;
         state.adminToken = action.payload.token;
         state.adminData = action.payload.admin;
+        state.userToken = null;
+        state.userData = null;
         state.userRole = 'admin';
         localStorage.setItem('adminToken', action.payload.token);
         localStorage.setItem('adminData', JSON.stringify(action.payload.admin));
@@ -107,9 +118,12 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(loginAdmin.fulfilled, (state, action) => {
+        clearAllAuth();
         state.isLoading = false;
         state.adminToken = action.payload.token;
         state.adminData = action.payload.admin;
+        state.userToken = null;
+        state.userData = null;
         state.userRole = 'admin';
         localStorage.setItem('adminToken', action.payload.token);
         localStorage.setItem('adminData', JSON.stringify(action.payload.admin));
@@ -124,9 +138,12 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(registerUser.fulfilled, (state, action) => {
+        clearAllAuth();
         state.isLoading = false;
         state.userToken = action.payload.token;
         state.userData = action.payload.user;
+        state.adminToken = null;
+        state.adminData = null;
         state.userRole = 'user';
         localStorage.setItem('userToken', action.payload.token);
         localStorage.setItem('userData', JSON.stringify(action.payload.user));
@@ -141,9 +158,12 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
+        clearAllAuth();
         state.isLoading = false;
         state.userToken = action.payload.token;
         state.userData = action.payload.user;
+        state.adminToken = null;
+        state.adminData = null;
         state.userRole = 'user';
         localStorage.setItem('userToken', action.payload.token);
         localStorage.setItem('userData', JSON.stringify(action.payload.user));
